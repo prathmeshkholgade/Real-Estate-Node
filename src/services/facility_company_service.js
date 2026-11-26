@@ -41,7 +41,21 @@ class FacilityCompanyService {
     }
 
     async createFacilityCompanyByOwner(data, ownerId) {
-        const { company_name, email, phone, address, password, status = "active" } = data;
+        const {
+            company_name,
+            contact_person,
+            email,
+            phone,
+            address,
+            password,
+            status = "active",
+            contract_start_date,
+            contract_end_date,
+            document_type,
+            document_url,
+            notes,
+            assigned_properties,
+        } = data;
 
         const existingCompany = await facilityCompanyRepository.findByEmail(email);
 
@@ -58,15 +72,51 @@ class FacilityCompanyService {
 
         const company = await facilityCompanyRepository.create({
             company_name,
+            contact_person: contact_person || null,
             email,
             phone,
-            address,
+            address: address || null,
             password: hashedPassword,
             status,
             created_by: ownerId,
+            contract_start_date: contract_start_date || null,
+            contract_end_date: contract_end_date || null,
+            document_type: document_type || null,
+            document_url: document_url || null,
+            notes: notes || null,
         });
 
-        const safeCompany = company.toJSON();
+        if (assigned_properties) {
+            let propIds = [];
+            if (Array.isArray(assigned_properties)) {
+                propIds = assigned_properties;
+            } else if (typeof assigned_properties === "string") {
+                try {
+                    const parsed = JSON.parse(assigned_properties);
+                    propIds = Array.isArray(parsed) ? parsed : [parsed];
+                } catch {
+                    propIds = assigned_properties.split(",").map((s) => s.trim()).filter(Boolean);
+                }
+            } else if (typeof assigned_properties === "number") {
+                propIds = [assigned_properties];
+            }
+
+            const { PropertyFacilityAssignment } = require("../models");
+            for (const pId of propIds) {
+                const numericId = Number(pId);
+                if (numericId && !isNaN(numericId)) {
+                    await PropertyFacilityAssignment.create({
+                        property_id: numericId,
+                        company_id: company.id,
+                        assigned_by: ownerId,
+                        status: "active",
+                    });
+                }
+            }
+        }
+
+        const companyWithDetails = await facilityCompanyRepository.findCompanyWithDetails(company.id);
+        const safeCompany = companyWithDetails ? companyWithDetails.toJSON() : company.toJSON();
         delete safeCompany.password;
 
         return {
@@ -76,6 +126,107 @@ class FacilityCompanyService {
                 password: plainPassword,
             },
         };
+    }
+
+    async updateFacilityCompanyByOwner(companyId, ownerId, data) {
+        const company = await facilityCompanyRepository.findById(companyId);
+        if (!company) {
+            throw new ExpressError(404, "Facility management company not found");
+        }
+        if (company.created_by && company.created_by !== ownerId) {
+            throw new ExpressError(403, "You are not authorized to update this company");
+        }
+
+        const {
+            company_name,
+            contact_person,
+            email,
+            phone,
+            address,
+            status,
+            contract_start_date,
+            contract_end_date,
+            document_type,
+            document_url,
+            notes,
+            assigned_properties,
+        } = data;
+
+        const updateData = {};
+        if (company_name) updateData.company_name = company_name;
+        if (contact_person !== undefined) updateData.contact_person = contact_person;
+        if (email) updateData.email = email;
+        if (phone) updateData.phone = phone;
+        if (address !== undefined) updateData.address = address;
+        if (status) updateData.status = status;
+        if (contract_start_date !== undefined) updateData.contract_start_date = contract_start_date;
+        if (contract_end_date !== undefined) updateData.contract_end_date = contract_end_date;
+        if (document_type !== undefined) updateData.document_type = document_type;
+        if (document_url !== undefined) updateData.document_url = document_url;
+        if (notes !== undefined) updateData.notes = notes;
+
+        await facilityCompanyRepository.update(company, updateData);
+
+        if (assigned_properties !== undefined) {
+            let propIds = [];
+            if (Array.isArray(assigned_properties)) {
+                propIds = assigned_properties;
+            } else if (typeof assigned_properties === "string") {
+                try {
+                    const parsed = JSON.parse(assigned_properties);
+                    propIds = Array.isArray(parsed) ? parsed : [parsed];
+                } catch {
+                    propIds = assigned_properties.split(",").map((s) => s.trim()).filter(Boolean);
+                }
+            } else if (typeof assigned_properties === "number") {
+                propIds = [assigned_properties];
+            }
+
+            const { PropertyFacilityAssignment } = require("../models");
+            await PropertyFacilityAssignment.destroy({ where: { company_id: companyId } });
+            for (const pId of propIds) {
+                const numericId = Number(pId);
+                if (numericId && !isNaN(numericId)) {
+                    await PropertyFacilityAssignment.create({
+                        property_id: numericId,
+                        company_id: company.id,
+                        assigned_by: ownerId,
+                        status: "active",
+                    });
+                }
+            }
+        }
+
+        const updated = await facilityCompanyRepository.findCompanyWithDetails(companyId);
+        return updated;
+    }
+
+    async terminateFacilityCompanyByOwner(companyId, ownerId) {
+        const company = await facilityCompanyRepository.findById(companyId);
+        if (!company) {
+            throw new ExpressError(404, "Facility management company not found");
+        }
+        if (company.created_by && company.created_by !== ownerId) {
+            throw new ExpressError(403, "You are not authorized to terminate this company");
+        }
+
+        await facilityCompanyRepository.update(company, { status: "inactive" });
+        return { success: true, message: "Facility company contract terminated successfully" };
+    }
+
+    async deleteFacilityCompanyByOwner(companyId, ownerId) {
+        const company = await facilityCompanyRepository.findById(companyId);
+        if (!company) {
+            throw new ExpressError(404, "Facility management company not found");
+        }
+        if (company.created_by && company.created_by !== ownerId) {
+            throw new ExpressError(403, "You are not authorized to delete this company");
+        }
+
+        const { PropertyFacilityAssignment } = require("../models");
+        await PropertyFacilityAssignment.destroy({ where: { company_id: companyId } });
+        await company.destroy();
+        return { success: true, message: "Facility company deleted successfully" };
     }
 
     async getAllFacilities(query = {}) {
@@ -338,17 +489,7 @@ class FacilityCompanyService {
     }
 }
 
-const facilityCompanyService = new FacilityCompanyService();
+module.exports = new FacilityCompanyService();
 
-facilityCompanyService.facilityLoginService = facilityCompanyService.facilityLogin.bind(facilityCompanyService);
-facilityCompanyService.createFacilityCompanyByOwnerService = facilityCompanyService.createFacilityCompanyByOwner.bind(facilityCompanyService);
-facilityCompanyService.getAllFacilitiesService = facilityCompanyService.getAllFacilities.bind(facilityCompanyService);
-facilityCompanyService.getMyCreatedFacilitiesService = facilityCompanyService.getMyCreatedFacilities.bind(facilityCompanyService);
-facilityCompanyService.getFacilityByIdService = facilityCompanyService.getFacilityById.bind(facilityCompanyService);
-facilityCompanyService.getFacilityProfileService = facilityCompanyService.getFacilityProfile.bind(facilityCompanyService);
-facilityCompanyService.updateFacilityProfileService = facilityCompanyService.updateFacilityProfile.bind(facilityCompanyService);
-facilityCompanyService.createTechnicianByFacilityService = facilityCompanyService.createTechnicianByFacility.bind(facilityCompanyService);
-facilityCompanyService.getFacilityTechniciansService = facilityCompanyService.getFacilityTechnicians.bind(facilityCompanyService);
-facilityCompanyService.updateTechnicianProfileService = facilityCompanyService.updateTechnicianProfile.bind(facilityCompanyService);
 
-module.exports = facilityCompanyService;
+

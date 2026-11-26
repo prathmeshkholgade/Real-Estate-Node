@@ -484,16 +484,7 @@ class PurchaseRequestService {
     }
 }
 
-const purchaseRequestService = new PurchaseRequestService();
+module.exports = new PurchaseRequestService();
 
-purchaseRequestService.submitPurchaseRequestService = purchaseRequestService.submitPurchaseRequest.bind(purchaseRequestService);
-purchaseRequestService.getBuyerPurchaseRequestsService = purchaseRequestService.getBuyerPurchaseRequests.bind(purchaseRequestService);
-purchaseRequestService.getOwnerPurchaseRequestsService = purchaseRequestService.getOwnerPurchaseRequests.bind(purchaseRequestService);
-purchaseRequestService.getPurchaseRequestByIdService = purchaseRequestService.getPurchaseRequestById.bind(purchaseRequestService);
-purchaseRequestService.updatePurchaseRequestStatusService = purchaseRequestService.updatePurchaseRequestStatus.bind(purchaseRequestService);
-purchaseRequestService.recordPaymentService = purchaseRequestService.recordPayment.bind(purchaseRequestService);
-purchaseRequestService.processPaymentWebhookService = purchaseRequestService.processPaymentWebhook.bind(purchaseRequestService);
-purchaseRequestService.completePurchaseService = purchaseRequestService.completePurchase.bind(purchaseRequestService);
-purchaseRequestService.getPropertyOwnershipService = purchaseRequestService.getPropertyOwnership.bind(purchaseRequestService);
 
-module.exports = purchaseRequestService;
+

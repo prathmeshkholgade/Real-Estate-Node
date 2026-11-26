@@ -622,6 +622,7 @@ const createFacilityCompanySchema = Joi.object({
             "string.max": "Company name cannot exceed 150 characters",
             "any.required": "Company name is required",
         }),
+    contact_person: Joi.string().trim().max(150).allow("", null),
     email: Joi.string()
         .email()
         .required()
@@ -656,18 +657,32 @@ const createFacilityCompanySchema = Joi.object({
             "string.max": "Password cannot exceed 50 characters",
         }),
     status: Joi.string()
-        .valid("active", "pending")
+        .valid("active", "pending", "inactive", "suspended")
         .default("active")
         .messages({
-            "any.only": "Status must be either active or pending",
+            "any.only": "Status must be active, pending, inactive or suspended",
         }),
+    contract_start_date: Joi.string().allow("", null),
+    contract_end_date: Joi.string().allow("", null),
+    document_type: Joi.string().trim().max(100).allow("", null),
+    document_url: Joi.string().trim().max(500).allow("", null),
+    notes: Joi.string().trim().max(5000).allow("", null),
+    assigned_properties: Joi.any().allow("", null),
 });
 
 const updateFacilityCompanySchema = Joi.object({
     company_name: Joi.string().trim().min(2).max(150),
+    contact_person: Joi.string().trim().max(150).allow("", null),
+    email: Joi.string().email(),
     phone: Joi.string().pattern(/^[0-9+ -]{7,20}$/),
     address: Joi.string().trim().max(1000).allow("", null),
-    status: Joi.string().valid(...FACILITY_STATUSES),
+    status: Joi.string().valid("active", "pending", "inactive", "suspended"),
+    contract_start_date: Joi.string().allow("", null),
+    contract_end_date: Joi.string().allow("", null),
+    document_type: Joi.string().trim().max(100).allow("", null),
+    document_url: Joi.string().trim().max(500).allow("", null),
+    notes: Joi.string().trim().max(5000).allow("", null),
+    assigned_properties: Joi.any().allow("", null),
 }).min(1).messages({
     "object.min": "At least one field must be provided for update",
 });

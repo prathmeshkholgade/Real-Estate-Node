@@ -1,4 +1,5 @@
 const facilityCompanyService = require("../services/facility_company_service");
+const uploadToCloudinary = require("../utils/upload_to_cloudinary");
 
 const facilityLogin = async (req, res) => {
     const { email, password } = req.body;
@@ -13,13 +14,69 @@ const facilityLogin = async (req, res) => {
 };
 
 const createFacilityCompany = async (req, res) => {
-    const result = await facilityCompanyService.createFacilityCompanyByOwner(req.body, req.user.id);
+    let documentUrl = req.body.document_url || null;
+    if (req.file) {
+        try {
+            const uploaded = await uploadToCloudinary(req.file, "facilities/documents");
+            documentUrl = uploaded.url;
+        } catch (uploadErr) {
+            console.error("Facility document upload failed:", uploadErr);
+        }
+    }
+
+    const payload = {
+        ...req.body,
+        document_url: documentUrl,
+    };
+
+    const result = await facilityCompanyService.createFacilityCompanyByOwner(payload, req.user.id);
 
     return res.status(201).json({
         success: true,
         message: "Facility management company created successfully. Login credentials generated.",
         data: result.company,
         credentials: result.credentials,
+    });
+};
+
+const updateFacilityCompany = async (req, res) => {
+    let documentUrl = req.body.document_url;
+    if (req.file) {
+        try {
+            const uploaded = await uploadToCloudinary(req.file, "facilities/documents");
+            documentUrl = uploaded.url;
+        } catch (uploadErr) {
+            console.error("Facility document upload failed:", uploadErr);
+        }
+    }
+
+    const payload = {
+        ...req.body,
+        ...(documentUrl ? { document_url: documentUrl } : {}),
+    };
+
+    const company = await facilityCompanyService.updateFacilityCompanyByOwner(req.params.id, req.user.id, payload);
+
+    return res.status(200).json({
+        success: true,
+        message: "Facility management company updated successfully",
+        data: company,
+    });
+};
+
+const terminateFacilityCompany = async (req, res) => {
+    const result = await facilityCompanyService.terminateFacilityCompanyByOwner(req.params.id, req.user.id);
+    return res.status(200).json({
+        success: true,
+        message: result.message,
+    });
+};
+
+const deleteFacilityCompany = async (req, res) => {
+    const result = await facilityCompanyService.deleteFacilityCompanyByOwner(req.params.id, req.user.id);
+    return res.status(200).json({
+        success: true,
+        message: result.message,
     });
 };
 
@@ -115,6 +172,9 @@ const updateTechnicianProfile = async (req, res) => {
 module.exports = {
     facilityLogin,
     createFacilityCompany,
+    updateFacilityCompany,
+    terminateFacilityCompany,
+    deleteFacilityCompany,
     getAllFacilities,
     getMyCreatedFacilities,
     getFacilityById,

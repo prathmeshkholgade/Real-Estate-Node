@@ -7,9 +7,10 @@ class AuthRepository extends BaseRepository {
     };
 
 
-    async findByEmail(email) {
+    async findByEmail(email, options) {
         return await this.model.findOne({
-            where: { email }
+            where: { email },
+            ...options
         });
     }
 

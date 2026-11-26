@@ -640,24 +640,4 @@ class MaintenanceService {
         return await technicianTaskHistoryRepository.findByTaskId(taskId);
     }
 }
-
-const maintenanceService = new MaintenanceService();
-
-maintenanceService.getMaintenanceCategoriesService = maintenanceService.getMaintenanceCategories.bind(maintenanceService);
-maintenanceService.createMaintenanceRequestService = maintenanceService.createMaintenanceRequest.bind(maintenanceService);
-maintenanceService.getOwnerMaintenanceRequestsService = maintenanceService.getOwnerMaintenanceRequests.bind(maintenanceService);
-maintenanceService.getMaintenanceRequestByIdService = maintenanceService.getMaintenanceRequestById.bind(maintenanceService);
-maintenanceService.cancelMaintenanceRequestService = maintenanceService.cancelMaintenanceRequest.bind(maintenanceService);
-maintenanceService.getCompanyMaintenanceRequestsService = maintenanceService.getCompanyMaintenanceRequests.bind(maintenanceService);
-maintenanceService.getCompanyTechniciansService = maintenanceService.getCompanyTechnicians.bind(maintenanceService);
-maintenanceService.assignTechnicianTaskService = maintenanceService.assignTechnicianTask.bind(maintenanceService);
-maintenanceService.getCompanyTechnicianTasksService = maintenanceService.getCompanyTechnicianTasks.bind(maintenanceService);
-maintenanceService.getTechnicianTaskByIdService = maintenanceService.getTechnicianTaskById.bind(maintenanceService);
-maintenanceService.reassignTechnicianTaskService = maintenanceService.reassignTechnicianTask.bind(maintenanceService);
-maintenanceService.getTechnicianMyTasksService = maintenanceService.getTechnicianMyTasks.bind(maintenanceService);
-maintenanceService.updateTechnicianTaskStatusService = maintenanceService.updateTechnicianTaskStatus.bind(maintenanceService);
-maintenanceService.uploadTechnicianTaskMediaService = maintenanceService.uploadTechnicianTaskMedia.bind(maintenanceService);
-maintenanceService.getTechnicianTaskMediaService = maintenanceService.getTechnicianTaskMedia.bind(maintenanceService);
-maintenanceService.getTechnicianTaskHistoryService = maintenanceService.getTechnicianTaskHistory.bind(maintenanceService);
-
-module.exports = maintenanceService;
+module.exports = new MaintenanceService();

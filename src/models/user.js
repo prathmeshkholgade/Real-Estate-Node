@@ -74,10 +74,33 @@ module.exports = (sequelize, DataTypes) => {
         as: "technicianTaskHistory",
       });
 
+      User.hasMany(models.SupportTicket, {
+        foreignKey: "user_id",
+        as: "supportTickets",
+      });
+
+      User.hasMany(models.Staff, {
+        foreignKey: "companyId",
+        as: "staffMembers",
+      });
+
+      User.hasMany(models.MarketingPromotion, {
+        foreignKey: "user_id",
+        as: "marketingPromotions",
+      });
+
       User.hasOne(models.Technician, {
         foreignKey: "user_id",
         as: "technician",
       });
+      User.hasMany(models.Staff, {
+        foreignKey: "companyId",
+        as: "staff"
+      });
+      User.hasMany(models.CompanySubscription, {
+        foreignKey: "companyId",
+        as: "subscriptions"
+      })
     }
   }
   User.init({
@@ -102,6 +125,14 @@ module.exports = (sequelize, DataTypes) => {
     role_id: {
       type: DataTypes.INTEGER,
       allowNull: false,
+    },
+    profile_photo: {
+      type: DataTypes.STRING(500),
+      allowNull: true,
+    },
+    about_me: {
+      type: DataTypes.TEXT,
+      allowNull: true,
     },
   }, {
     sequelize,

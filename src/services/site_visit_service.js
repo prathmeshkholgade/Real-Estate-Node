@@ -2,13 +2,9 @@ const siteVisitRepository = require("../repositories/site_visit_repository");
 const propertyRepository = require("../repositories/property_repository");
 const authRepository = require("../repositories/auth_repository");
 const ExpressError = require("../utils/express_error");
+const { normalizeTime } = require("../utils/helper");
 
-const normalizeTime = (t) => {
-    if (!t) return t;
-    const parts = t.split(":");
-    if (parts.length === 2) return `${parts[0].padStart(2, "0")}:${parts[1].padStart(2, "0")}:00`;
-    return `${parts[0].padStart(2, "0")}:${parts[1].padStart(2, "0")}:${parts[2].padStart(2, "0")}`;
-};
+
 
 class SiteVisitService {
     async bookSiteVisit(buyerId, data) {
@@ -90,6 +86,7 @@ class SiteVisitService {
             end_time: normEndTime,
             message: message || null,
             status: "pending",
+            crm_stage: "new_lead",
         });
 
         const createdVisit = await siteVisitRepository.findVisitWithProperty(siteVisit.id);
@@ -302,14 +299,6 @@ class SiteVisitService {
         return updatedVisit;
     }
 }
+module.exports = new SiteVisitService();
 
-const siteVisitService = new SiteVisitService();
 
-siteVisitService.bookSiteVisitService = siteVisitService.bookSiteVisit.bind(siteVisitService);
-siteVisitService.getBuyerVisitsService = siteVisitService.getBuyerVisits.bind(siteVisitService);
-siteVisitService.getSiteVisitByIdService = siteVisitService.getSiteVisitById.bind(siteVisitService);
-siteVisitService.cancelSiteVisitService = siteVisitService.cancelSiteVisit.bind(siteVisitService);
-siteVisitService.getOwnerSiteVisitsService = siteVisitService.getOwnerSiteVisits.bind(siteVisitService);
-siteVisitService.updateSiteVisitStatusService = siteVisitService.updateSiteVisitStatus.bind(siteVisitService);
-
-module.exports = siteVisitService;

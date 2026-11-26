@@ -13,6 +13,9 @@ const {
 const {
     facilityLogin,
     createFacilityCompany,
+    updateFacilityCompany,
+    terminateFacilityCompany,
+    deleteFacilityCompany,
     getAllFacilities,
     getMyCreatedFacilities,
     getFacilityById,
@@ -74,8 +77,32 @@ router.post(
     "/",
     verifyUser,
     verifyPropertyOwner,
+    upload.single("document"),
     validate(createFacilityCompanySchema, "body"),
     asyncWrap(createFacilityCompany)
+);
+
+router.patch(
+    "/:id",
+    verifyUser,
+    verifyPropertyOwner,
+    upload.single("document"),
+    validate(updateFacilityCompanySchema, "body"),
+    asyncWrap(updateFacilityCompany)
+);
+
+router.patch(
+    "/:id/terminate",
+    verifyUser,
+    verifyPropertyOwner,
+    asyncWrap(terminateFacilityCompany)
+);
+
+router.delete(
+    "/:id",
+    verifyUser,
+    verifyPropertyOwner,
+    asyncWrap(deleteFacilityCompany)
 );
 
 router.get(

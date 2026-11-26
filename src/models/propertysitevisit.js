@@ -91,6 +91,23 @@ module.exports = (sequelize, DataTypes) => {
       type: DataTypes.DATE,
       allowNull: true,
     },
+    crm_stage: {
+      type: DataTypes.STRING(50),
+      allowNull: false,
+      defaultValue: "new_lead",
+    },
+    deal_price: {
+      type: DataTypes.STRING(100),
+      allowNull: true,
+    },
+    rejection_reason: {
+      type: DataTypes.TEXT,
+      allowNull: true,
+    },
+    notes: {
+      type: DataTypes.TEXT,
+      allowNull: true,
+    },
   }, {
     sequelize,
     modelName: 'PropertySiteVisit',

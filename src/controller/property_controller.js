@@ -1,4 +1,17 @@
 const propertyService = require("../services/property_service");
+const { Amenity } = require("../models");
+
+const getAllAmenities = async (req, res) => {
+    const amenities = await Amenity.findAll({
+        order: [["name", "ASC"]],
+    });
+
+    return res.status(200).json({
+        success: true,
+        message: "Amenities fetched successfully",
+        data: amenities,
+    });
+};
 
 const getAllProperties = async (req, res) => {
     const result = await propertyService.getAllProperties(
@@ -140,13 +153,26 @@ const addPropertyDocuments = async (req, res) => {
     const documents = await propertyService.addPropertyDocuments(
         req.params.id,
         req.user.id,
-        req.files.documents
+        req.files?.documents || []
     );
 
     return res.status(201).json({
         success: true,
         message: "Documents uploaded successfully",
         data: documents,
+    });
+};
+
+const deleteProperty = async (req, res) => {
+    const result = await propertyService.deleteProperty(
+        req.params.id,
+        req.user.id
+    );
+
+    return res.status(200).json({
+        success: true,
+        message: "Property deleted successfully",
+        data: result,
     });
 };
 
@@ -159,4 +185,6 @@ module.exports = {
     addPropertyMedia,
     addPropertyDocuments,
     getAllProperties,
+    getAllAmenities,
+    deleteProperty,
 };

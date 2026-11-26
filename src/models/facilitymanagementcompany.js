@@ -58,6 +58,30 @@ module.exports = (sequelize, DataTypes) => {
       type: DataTypes.INTEGER,
       allowNull: true,
     },
+    contact_person: {
+      type: DataTypes.STRING(150),
+      allowNull: true,
+    },
+    contract_start_date: {
+      type: DataTypes.DATEONLY,
+      allowNull: true,
+    },
+    contract_end_date: {
+      type: DataTypes.DATEONLY,
+      allowNull: true,
+    },
+    document_type: {
+      type: DataTypes.STRING(100),
+      allowNull: true,
+    },
+    document_url: {
+      type: DataTypes.STRING(500),
+      allowNull: true,
+    },
+    notes: {
+      type: DataTypes.TEXT,
+      allowNull: true,
+    },
   }, {
     sequelize,
     modelName: 'FacilityManagementCompany',

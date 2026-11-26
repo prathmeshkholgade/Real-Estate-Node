@@ -49,6 +49,12 @@ class PropertyService {
         return property;
     }
 
+    async deleteProperty(propertyId, userId) {
+        const property = await this.findOwnedPropertyOrThrow(propertyId, userId);
+        await property.destroy();
+        return { id: propertyId, deleted: true };
+    }
+
     async createPropertyBasicInfo(data, userId) {
         const {
             title,
@@ -185,8 +191,8 @@ class PropertyService {
     async addPropertyMedia(propertyId, userId, files = {}) {
         const property = await this.findOwnedPropertyOrThrow(propertyId, userId);
 
-        const images = files.images || [];
-        const videos = files.videos || [];
+        const images = files?.images || [];
+        const videos = files?.videos || [];
 
         if (images.length === 0 && videos.length === 0) {
             return {
@@ -246,7 +252,7 @@ class PropertyService {
     async addPropertyDocuments(propertyId, userId, documents = []) {
         const property = await this.findOwnedPropertyOrThrow(propertyId, userId);
 
-        if (documents.length === 0) {
+        if (!documents || documents.length === 0) {
             return {
                 current_step: property.current_step,
                 documents: [],
@@ -288,15 +294,7 @@ class PropertyService {
     }
 }
 
-const propertyService = new PropertyService();
 
-propertyService.createPropertyBasicInfoService = propertyService.createPropertyBasicInfo.bind(propertyService);
-propertyService.updatePropertyBasicInfoService = propertyService.updatePropertyBasicInfo.bind(propertyService);
-propertyService.upsertPropertyDetailsService = propertyService.upsertPropertyDetails.bind(propertyService);
-propertyService.upsertPropertyConfigurationService = propertyService.upsertPropertyConfiguration.bind(propertyService);
-propertyService.addPropertyMediaService = propertyService.addPropertyMedia.bind(propertyService);
-propertyService.addPropertyDocumentsService = propertyService.addPropertyDocuments.bind(propertyService);
-propertyService.getPropertyByIdService = propertyService.getPropertyById.bind(propertyService);
-propertyService.getAllPropertiesService = propertyService.getAllProperties.bind(propertyService);
+module.exports = new PropertyService();
 
-module.exports = propertyService;
+

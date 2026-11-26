@@ -1,5 +1,5 @@
 const express = require("express");
-const { verifyUser } = require("../middleware/middleware");
+const { verifyUser, verifyAgentOrDeveloper } = require("../middleware/middleware");
 const validate = require("../middleware/validate");
 const { asyncWrap } = require("../utils/async_wrap");
 const upload = require("../middleware/upload");
@@ -12,6 +12,8 @@ const {
     addPropertyMedia,
     addPropertyDocuments,
     getAllProperties,
+    getAllAmenities,
+    deleteProperty,
 } = require("../controller/property_controller");
 const { getPropertyOwnership } = require("../controller/purchase_request_controller");
 const {
@@ -25,6 +27,10 @@ const {
 } = require("../utils/validation");
 const router = express.Router();
 
+router.get(
+    "/amenities",
+    asyncWrap(getAllAmenities)
+);
 
 router.get(
     "/",
@@ -43,6 +49,7 @@ router.get(
 router.post(
     "/",
     verifyUser,
+    verifyAgentOrDeveloper,
     validate(createPropertyBasicInfoSchema, "body"),
     asyncWrap(createPropertyBasicInfo)
 );
@@ -50,6 +57,7 @@ router.post(
 router.patch(
     "/:id",
     verifyUser,
+    verifyAgentOrDeveloper,
     validate(propertyIdParamSchema, "params"),
     validate(updatePropertyBasicInfoSchema, "body"),
     asyncWrap(updatePropertyBasicInfo)
@@ -60,6 +68,7 @@ router.patch(
 router.patch(
     "/:id/details",
     verifyUser,
+    verifyAgentOrDeveloper,
     validate(propertyIdParamSchema, "params"),
     validate(propertyDetailSchema, "body"),
     asyncWrap(upsertPropertyDetails)
@@ -70,6 +79,7 @@ router.patch(
 router.patch(
     "/:id/configuration",
     verifyUser,
+    verifyAgentOrDeveloper,
     validate(propertyIdParamSchema, "params"),
     validate(propertyConfigurationSchema, "body"),
     asyncWrap(upsertPropertyConfiguration)
@@ -80,8 +90,8 @@ router.patch(
 router.post(
     "/:id/media",
     verifyUser,
+    verifyAgentOrDeveloper,
     validate(propertyIdParamSchema, "params"),
-    validate(propertyMediaSchema, "body"),
     upload.fields([
         { name: "images", maxCount: 8 },
         { name: "videos", maxCount: 2 },
@@ -93,12 +103,20 @@ router.post(
 router.post(
     "/:id/documents",
     verifyUser,
+    verifyAgentOrDeveloper,
     validate(propertyIdParamSchema, "params"),
-    validate(propertyDocumentSchema, "body"),
     upload.fields([
         { name: "documents", maxCount: 5 },
     ]),
     asyncWrap(addPropertyDocuments)
+);
+
+router.delete(
+    "/:id",
+    verifyUser,
+    verifyAgentOrDeveloper,
+    validate(propertyIdParamSchema, "params"),
+    asyncWrap(deleteProperty)
 );
 
 router.get(

@@ -98,6 +98,44 @@ const verifyPropertyOwner = async (req, res, next) => {
     }
 };
 
+const verifyAgentOrDeveloper = async (req, res, next) => {
+    try {
+        if (!req.user || !req.user.id) {
+            return res.status(401).json({
+                success: false,
+                message: "Unauthorized - Authentication required",
+            });
+        }
+
+        const user = await User.findByPk(req.user.id, {
+            include: [{ model: Roles, as: "role" }],
+        });
+
+        if (!user) {
+            return res.status(404).json({
+                success: false,
+                message: "User not found",
+            });
+        }
+
+        const allowedRoleIds = [2, 3, 6];
+        const allowedRoleNames = ["agent", "developer", "property owner", "owner"];
+        const roleName = user.role?.role_name?.toLowerCase();
+
+        if (!allowedRoleIds.includes(user.role_id) && !allowedRoleNames.includes(roleName)) {
+            return res.status(403).json({
+                success: false,
+                message: "Forbidden - Only Agents, Developers, or Property Owners can perform this action",
+            });
+        }
+
+        req.currentUser = user;
+        next();
+    } catch (error) {
+        next(error);
+    }
+};
+
 const verifyFacility = async (req, res, next) => {
     try {
         let token = req.cookies?.token || req.headers.authorization;
@@ -178,6 +216,7 @@ module.exports = {
     verifyUser,
     verifyBuyer,
     verifyPropertyOwner,
+    verifyAgentOrDeveloper,
     verifyFacility,
     verifyTechnician,
 };

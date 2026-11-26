@@ -44,8 +44,16 @@ const findOwnedPropertyOrThrow = async (propertyId, userId) => {
     return property;
 };
 
+const normalizeTime = (t) => {
+    if (!t) return t;
+    const parts = t.split(":");
+    if (parts.length === 2) return `${parts[0].padStart(2, "0")}:${parts[1].padStart(2, "0")}:00`;
+    return `${parts[0].padStart(2, "0")}:${parts[1].padStart(2, "0")}:${parts[2].padStart(2, "0")}`;
+};
+
 module.exports = {
     generateToken,
     generateFacilityToken,
     findOwnedPropertyOrThrow,
+    normalizeTime
 };
