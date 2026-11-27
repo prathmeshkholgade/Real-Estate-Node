@@ -19,13 +19,6 @@ module.exports = {
       requested_by: {
         type: Sequelize.INTEGER
       },
-      ownership_id: {
-        type: Sequelize.INTEGER,
-        references: {
-          model: "PropertyOwnerships",
-          key: "id"
-        }
-      },
       facility_assignment_id: {
         type: Sequelize.INTEGER,
         references: {

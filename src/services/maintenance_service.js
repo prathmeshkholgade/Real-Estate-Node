@@ -6,7 +6,6 @@ const technicianTaskRepository = require("../repositories/technician_task_reposi
 const technicianTaskMediaRepository = require("../repositories/technician_task_media_repository");
 const technicianTaskHistoryRepository = require("../repositories/technician_task_history_repository");
 const propertyRepository = require("../repositories/property_repository");
-const propertyOwnershipRepository = require("../repositories/property_ownership_repository");
 const propertyFacilityAssignmentRepository = require("../repositories/property_facility_assignment_repository");
 const technicianRepository = require("../repositories/technician_repository");
 const authRepository = require("../repositories/auth_repository");
@@ -31,9 +30,7 @@ class MaintenanceService {
             throw new ExpressError(404, "Active maintenance category not found");
         }
 
-        const activeOwnership = await propertyOwnershipRepository.findActiveOwnership(property_id);
-
-        if (!activeOwnership || activeOwnership.owner_id !== userId) {
+        if (property.user_id !== userId) {
             throw new ExpressError(
                 403,
                 "Only the current property owner can create maintenance requests"
@@ -68,7 +65,6 @@ class MaintenanceService {
             const request = await maintenanceRequestRepository.create(
                 {
                     property_id,
-                    ownership_id: activeOwnership.id,
                     facility_assignment_id: activeAssignment.id,
                     category_id,
                     requested_by: userId,

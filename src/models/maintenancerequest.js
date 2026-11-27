@@ -15,11 +15,6 @@ module.exports = (sequelize, DataTypes) => {
         as: "requester",
       });
 
-      MaintenanceRequest.belongsTo(models.PropertyOwnership, {
-        foreignKey: "ownership_id",
-        as: "ownership",
-      });
-
       MaintenanceRequest.belongsTo(models.PropertyFacilityAssignment, {
         foreignKey: "facility_assignment_id",
         as: "facilityAssignment",
@@ -44,7 +39,6 @@ module.exports = (sequelize, DataTypes) => {
   MaintenanceRequest.init({
     property_id: DataTypes.INTEGER,
     requested_by: DataTypes.INTEGER,
-    ownership_id: DataTypes.INTEGER,
     facility_assignment_id: DataTypes.INTEGER,
     category_id: DataTypes.INTEGER,
     title: DataTypes.STRING,

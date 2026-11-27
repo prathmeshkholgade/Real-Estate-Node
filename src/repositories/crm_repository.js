@@ -1,5 +1,5 @@
 const { Op, Sequelize } = require("sequelize");
-const { PropertySiteVisit, Property, User, PropertyMedia, CrmStage, PropertyPurchaseRequest } = require("../models");
+const { PropertySiteVisit, Property, User, PropertyMedia, CrmStage } = require("../models");
 
 class CrmRepository {
     async getStages(userId = null) {
@@ -154,27 +154,7 @@ class CrmRepository {
     }
 
     async getPayments(propertyIds) {
-        const where = {};
-        if (propertyIds && propertyIds.length > 0) {
-            where.property_id = { [Op.in]: propertyIds };
-        }
-
-        return await PropertyPurchaseRequest.findAll({
-            where,
-            include: [
-                {
-                    model: Property,
-                    as: "property",
-                    attributes: ["id", "title", "price", "property_type"],
-                },
-                {
-                    model: User,
-                    as: "buyer",
-                    attributes: ["id", "fullName", "email", "phone"],
-                },
-            ],
-            order: [["createdAt", "DESC"]],
-        });
+        return [];
     }
 }
 

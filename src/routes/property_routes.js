@@ -15,7 +15,6 @@ const {
     getAllAmenities,
     deleteProperty,
 } = require("../controller/property_controller");
-const { getPropertyOwnership } = require("../controller/purchase_request_controller");
 const {
     propertyIdParamSchema,
     createPropertyBasicInfoSchema,
@@ -117,13 +116,6 @@ router.delete(
     verifyAgentOrDeveloper,
     validate(propertyIdParamSchema, "params"),
     asyncWrap(deleteProperty)
-);
-
-router.get(
-    "/:id/ownership",
-    verifyUser,
-    validate(propertyIdParamSchema, "params"),
-    asyncWrap(getPropertyOwnership)
 );
 
 module.exports = router;

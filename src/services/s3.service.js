@@ -9,7 +9,9 @@ const s3 = require("../config/s3");
 const BUCKET = process.env.AWS_S3_BUCKET;
 
 class S3Service {
+
     async uploadFileToS3(file, folder = "properties/images") {
+
         const fileName = `${folder}/${Date.now()}-${file.originalname}`;
 
         const command = new PutObjectCommand({
@@ -22,6 +24,7 @@ class S3Service {
         await s3.send(command);
 
         return fileName;
+
     }
 
     async getS3FileUrl(key) {
