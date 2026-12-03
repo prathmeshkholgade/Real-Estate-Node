@@ -124,6 +124,12 @@ router.get(
     validate(facilityIdParamSchema, "params"),
     asyncWrap(getFacilityById)
 );
+
 router.patch("/technician/profile", verifyUser, verifyTechnician, upload.single("image"), asyncWrap(updateTechnicianProfile));
 
 module.exports = router;
+
+
+
+
+

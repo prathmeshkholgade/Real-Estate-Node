@@ -8,6 +8,10 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: 'user_id',
         as: 'user',
       });
+      CrmStage.hasMany(models.PropertySiteVisit, {
+        foreignKey: "crm_stage_id",
+        as: "siteVisits",
+      });
     }
   }
 

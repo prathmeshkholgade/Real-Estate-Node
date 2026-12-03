@@ -87,6 +87,9 @@ module.exports = {
         allowNull: false,
         type: Sequelize.DATE
       },
+      // crm_stage_id: {
+      //   type: Sequelize.INTEGER,      
+      // },
       updatedAt: {
         allowNull: false,
         type: Sequelize.DATE

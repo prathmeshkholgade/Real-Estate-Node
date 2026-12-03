@@ -19,6 +19,14 @@ class CrmRepository {
         });
     }
 
+    async findBySlug(slug) {
+        return await CrmStage.findOne({
+            where: {
+                "slug": slug
+            }
+        })
+    }
+
     async createStage(data) {
         return await CrmStage.create(data);
     }
@@ -153,9 +161,7 @@ class CrmRepository {
         return await PropertySiteVisit.create(data);
     }
 
-    async getPayments(propertyIds) {
-        return [];
-    }
+  
 }
 
 module.exports = new CrmRepository();

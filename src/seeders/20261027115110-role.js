@@ -32,7 +32,7 @@ module.exports = {
         'Developer',
         'Facility Manager',
         'Technician',
-        'Property Owner'
+        // 'Property Owner'
       ]
     }, {});
   }

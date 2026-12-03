@@ -29,6 +29,14 @@ module.exports = {
         onUpdate: 'CASCADE',
         onDelete: 'RESTRICT'
       },
+      profile_photo: {
+        type: Sequelize.STRING(500),
+        allowNull: true,
+      },
+      about_me: {
+        type: Sequelize.STRING(255),
+        allowNull: true,
+      },
       createdAt: {
         allowNull: false,
         type: Sequelize.DATE

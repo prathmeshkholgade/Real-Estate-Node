@@ -78,7 +78,7 @@ module.exports = (sequelize, DataTypes) => {
     },
     price: {
       type: DataTypes.DECIMAL,
-      allowNull: true,
+      allowNull: true, 
     },
     user_id: {
       type: DataTypes.INTEGER,
@@ -102,6 +102,7 @@ module.exports = (sequelize, DataTypes) => {
   }, {
     sequelize,
     modelName: 'Property',
+
   });
   return Property;
 };

@@ -3,10 +3,11 @@ const propertyRepository = require("../repositories/property_repository");
 const authRepository = require("../repositories/auth_repository");
 const ExpressError = require("../utils/express_error");
 const { normalizeTime } = require("../utils/helper");
-
+const crmRepository = require("../repositories/crm_repository");
 
 
 class SiteVisitService {
+
     async bookSiteVisit(buyerId, data) {
         const {
             property_id,
@@ -31,6 +32,7 @@ class SiteVisitService {
 
         const allowedStatuses = ["published", "active"];
         const propertyStatus = property.status ? property.status.toLowerCase() : "";
+
         if (!allowedStatuses.includes(propertyStatus)) {
             throw new ExpressError(
                 400,
@@ -46,6 +48,7 @@ class SiteVisitService {
         }
 
         const todayStr = new Date().toISOString().split("T")[0];
+
         if (preferred_date < todayStr) {
             throw new ExpressError(400, "Preferred visit date cannot be in the past");
         }
@@ -71,22 +74,24 @@ class SiteVisitService {
             );
         }
 
-        const snapshotFullName = full_name && full_name.trim() ? full_name.trim() : buyer.fullName;
-        const snapshotEmail = email && email.trim() ? email.trim() : buyer.email;
-        const snapshotPhone = phone_number && phone_number.trim() ? phone_number.trim() : buyer.phone;
+        const newLeadStage = await crmRepository.findBySlug("new_lead");
+
+        if (!newLeadStage) {
+            throw new ExpressError(500, "Default CRM stage not found");
+        }
 
         const siteVisit = await siteVisitRepository.create({
             property_id,
             user_id: buyerId,
-            full_name: snapshotFullName,
-            email: snapshotEmail,
-            phone_number: snapshotPhone,
+            full_name: full_name ? full_name : buyer.fullName,
+            email: email ? email : buyer.email,
+            phone_number: phone_number ? phone_number : buyer.phone,
             preferred_date,
             start_time: normStartTime,
             end_time: normEndTime,
             message: message || null,
             status: "pending",
-            crm_stage: "new_lead",
+            crm_stage_id: newLeadStage.id,
         });
 
         const createdVisit = await siteVisitRepository.findVisitWithProperty(siteVisit.id);

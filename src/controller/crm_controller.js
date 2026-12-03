@@ -50,14 +50,7 @@ const createCrmLead = async (req, res) => {
     });
 };
 
-const getCrmPayments = async (req, res) => {
-    const payments = await crmService.getPayments(req.user.id);
-    return res.status(200).json({
-        success: true,
-        message: "CRM payments retrieved successfully",
-        data: payments,
-    });
-};
+
 
 module.exports = {
     getCrmStages,
@@ -66,5 +59,5 @@ module.exports = {
     getCrmLeads,
     updateLeadStage,
     createCrmLead,
-    getCrmPayments,
+
 };

@@ -16,6 +16,10 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: "reviewed_by",
         as: "reviewer",
       });
+      PropertySiteVisit.belongsTo(models.CrmStage, {
+        foreignKey: "crm_stage_id",
+        as: "CrmStage"
+      });
     }
   }
 
@@ -87,23 +91,36 @@ module.exports = (sequelize, DataTypes) => {
       type: DataTypes.DATE,
       allowNull: true,
     },
-    crm_stage: {
-      type: DataTypes.STRING(50),
+    // crm_stage: {
+    //   type: DataTypes.STRING(50),
+    //   allowNull: false,
+    //   defaultValue: "new_lead",
+    // },
+    crm_stage_id: {
+      type: DataTypes.INTEGER,
       allowNull: false,
-      defaultValue: "new_lead",
+      references: {
+        model: "CrmStages",
+        key: "id",
+      },
+      onUpdate: "CASCADE",
+      onDelete: "RESTRICT",
     },
-    deal_price: {
-      type: DataTypes.STRING(100),
-      allowNull: true,
-    },
-    rejection_reason: {
-      type: DataTypes.TEXT,
-      allowNull: true,
-    },
-    notes: {
-      type: DataTypes.TEXT,
-      allowNull: true,
-    },
+
+    // deal_price: {
+    //   type: DataTypes.STRING(100),
+    //   allowNull: true,
+    // },
+
+    // rejection_reason: {
+    //   type: DataTypes.TEXT,
+    //   allowNull: true,
+    // },
+
+    // notes: {
+    //   type: DataTypes.TEXT,
+    //   allowNull: true,
+    // },
   }, {
     sequelize,
     modelName: 'PropertySiteVisit',

@@ -9,7 +9,7 @@ const {
     getCrmLeads,
     updateLeadStage,
     createCrmLead,
-    getCrmPayments,
+
 } = require("../controller/crm_controller");
 
 router.use(verifyUser, verifyAgentOrDeveloper);
@@ -22,6 +22,6 @@ router.get("/leads", asyncWrap(getCrmLeads));
 router.post("/leads", asyncWrap(createCrmLead));
 router.patch("/leads/:id/stage", asyncWrap(updateLeadStage));
 
-router.get("/payments", asyncWrap(getCrmPayments));
+
 
 module.exports = router;
